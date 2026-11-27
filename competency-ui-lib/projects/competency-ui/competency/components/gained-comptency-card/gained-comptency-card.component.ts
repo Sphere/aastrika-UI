@@ -52,7 +52,8 @@ export class GainedComptencyCardComponent implements OnInit {
     const allEntity = this.getCompetencyEntities()
     const userPassbook = this.getAllUserPassbook()
     forkJoin([allEntity, userPassbook]).subscribe((res) => {
-      const response = this.requestUtil.formatedGainedCompetency(res[0], res[1].result.content, this.language)
+      const passbook = this.filterPassbook(res[1].result.content)
+      const response = this.requestUtil.formatedGainedCompetency(res[0], passbook, this.language)
       this.gainedproficencyData = response
       // this.gainedproficencyData = this.dummyData
       if (this.gainedproficencyData) {
@@ -71,6 +72,31 @@ export class GainedComptencyCardComponent implements OnInit {
       // }
       this.loading = false
       this.cdr.detectChanges();
+    })
+  }
+
+  /**
+   * Keeps only the passbook records whose do_id is listed in config.passbookDoIds.
+   * Competencies with no matching record are removed.
+   * Returns the passbook unchanged when no list is passed.
+   */
+  private filterPassbook(passbook: any[]): any[] {
+    const doIds: string[] = this.configService.getConfig()?.passbookDoIds || []
+    if (!doIds.length) {
+      return passbook
+    }
+    const allowedIds = new Set(doIds)
+
+    return _.map(passbook, (item: any) => {
+      const competencies = _.mapValues(item.competencies, (competency: any) => ({
+        ...competency,
+        acquiredDetails: _.filter(competency.acquiredDetails,
+          (detail: any) => allowedIds.has(detail.courseId))
+      }))
+      return {
+        ...item,
+        competencies: _.pickBy(competencies, (competency: any) => competency.acquiredDetails.length > 0)
+      }
     })
   }
 
