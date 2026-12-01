@@ -440,12 +440,19 @@ export class RequestUtil {
       { 'color': '#FFFBB0', 'displayLevel': 5, 'selected': false },
     ];
     let levelAssigned = {}; // Keep track of whether a level has been assigned
+    // Levels earned through a course. A self-assessment must not override these,
+    // whatever order the passbook returns the records in.
+    const courseLevels = new Set(
+      _.filter(acquiredDetails, (value: any) => _.toLower(_.get(value, 'acquiredChannel')) === 'course')
+        .map((value: any) => String(value.competencyLevelId))
+    );
 
     _.forEach(acquiredDetails, (value: any) => {
       const channel = _.get(value, 'acquiredChannel');
       const competencyLevelId = _.get(value, 'competencyLevelId');
+      const isOverriddenByCourse = channel === 'selfAssessment' && courseLevels.has(String(competencyLevelId));
   
-      if (!levelAssigned[competencyLevelId]) {
+      if (!levelAssigned[competencyLevelId] && !isOverriddenByCourse) {
       // Check for 'admin' channel first
       if (channel === 'admin') {
         const level = response.find((item) => item.displayLevel == competencyLevelId);

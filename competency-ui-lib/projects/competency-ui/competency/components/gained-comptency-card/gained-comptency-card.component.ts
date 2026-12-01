@@ -76,8 +76,9 @@ export class GainedComptencyCardComponent implements OnInit {
   }
 
   /**
-   * Keeps only the passbook records whose do_id is listed in config.passbookDoIds.
-   * Competencies with no matching record are removed.
+   * Keeps only the self-assessment records whose do_id is listed in config.passbookDoIds.
+   * Course and other records are always kept, so course progress is never filtered out.
+   * Competencies with no remaining record are removed.
    * Returns the passbook unchanged when no list is passed.
    */
   private filterPassbook(passbook: any[]): any[] {
@@ -91,7 +92,7 @@ export class GainedComptencyCardComponent implements OnInit {
       const competencies = _.mapValues(item.competencies, (competency: any) => ({
         ...competency,
         acquiredDetails: _.filter(competency.acquiredDetails,
-          (detail: any) => allowedIds.has(detail.courseId))
+          (detail: any) => detail.acquiredChannel !== 'selfAssessment' || allowedIds.has(detail.courseId))
       }))
       return {
         ...item,
