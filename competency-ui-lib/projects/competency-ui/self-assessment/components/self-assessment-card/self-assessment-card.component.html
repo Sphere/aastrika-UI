@@ -37,6 +37,8 @@
     }
   }
 
-  <button class="btn-long" (click)="viewCourses(cardData)">{{'VIEW_COURSES' | translate}}</button>
+  @if (showViewCourse) {
+    <button class="btn-long" (click)="viewCourses(cardData)">{{'VIEW_COURSES' | translate}}</button>
+  }
 </div>
 </div>

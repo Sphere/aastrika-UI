@@ -1,5 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { ConfigService } from '@aastrika_npmjs/comptency/entry-module';
 import { SelfAssessmentService } from '../../service/self-assessment.service';
 @Component({
     selector: 'lib-self-assessment-card',
@@ -11,14 +12,18 @@ export class SelfAssessmentCardComponent implements OnInit {
 
   @Input() cardData: any
   @Input() btnType: any
+  /** Hidden only when config.competencyLibConfig.showViewCourse is false */
+  showViewCourse = true
 
 
   constructor(
     private router: Router,
     private selfAssessmentService: SelfAssessmentService,
+    private configService: ConfigService,
   ) { }
 
   ngOnInit() {
+    this.showViewCourse = this.configService.getConfig()?.competencyLibConfig?.showViewCourse !== false
   }
   startSelfAssesment(data: any) {
     console.log("query data ", data)
