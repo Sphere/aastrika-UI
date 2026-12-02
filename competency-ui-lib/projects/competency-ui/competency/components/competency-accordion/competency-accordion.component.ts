@@ -1,5 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { ConfigService } from '@aastrika_npmjs/comptency/entry-module';
 import * as _ from 'lodash';
 
 @Component({
@@ -12,11 +13,15 @@ export class CompetencyAccordionComponent implements OnInit {
   @Input() competencyList: any
   @Input() assessmentData: any
   @Input() assessBtnType: any
+  /** Hidden only when config.competencyLibConfig.showViewCourse is false */
+  showViewCourse = true
   constructor(
     private router: Router,
+    private configService: ConfigService,
   ) { }
 
   ngOnInit() {
+    this.showViewCourse = this.configService.getConfig()?.competencyLibConfig?.showViewCourse !== false
     // console.log("list",this.competencyList)
   }
 
